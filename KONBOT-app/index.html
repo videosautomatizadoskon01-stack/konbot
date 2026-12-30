@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>KONBOT</title>
+<meta name="claude:search" content="KONBOT es un videojuego 3D de aventura y automatización donde se aprende Python. El jugador escribe programas en un editor integrado para que el robot KON se mueva, recoja recursos, repare estaciones y reconstruya una ciudad nocturna de neón y lluvia. Tiene 12 misiones en tres sectores, una base libre para construir y una guía de comandos llamada CyberDex.">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#16070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KONBOT">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Dela+Gothic+One&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--noche:#16070f;--panel:#210c17;--alto:#321424;--linea:#5a2a40;--tinta:#fdebe5;--gris:#d3a5b0;--rosa:#ff3d69;--acido:#d6ff3d;--naranja:#ff8a45;--ambar:#ffc36b;--hielo:#8fe8ff;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--tit:"Dela Gothic One","Arial Black",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--noche);color:var(--tinta);font:500 16px/1.5 "Chakra Petch","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--hielo);outline-offset:2px}
+.b{min-height:44px;padding:8px 16px;border:1px solid var(--linea);border-radius:6px;background:var(--alto);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+.b:hover{border-color:var(--gris)}.b:active{transform:translateY(1px)}.b:disabled{opacity:.45;cursor:default}
+.ok{background:var(--acido);border-color:var(--acido);color:#1b1402;font-weight:700}.ok:hover{background:#e6ff80;border-color:#e6ff80}
+.i{width:44px;padding:0;flex:none}svg.ic{width:20px;height:20px;fill:currentColor;flex:none}
+code,pre{font-family:var(--mono);font-variant-ligatures:none}
+p code{background:var(--alto);padding:1px 5px;border-radius:4px;font-size:.9em;color:var(--acido)}
+pre.ej{margin:0;padding:12px 14px;background:#150610;border-radius:6px;overflow-x:auto;font-size:14px;line-height:1.55;white-space:pre}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:var(--vh,100%);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+#app.juego{grid-template-rows:minmax(0,39fr) minmax(0,61fr);transition:grid-template-rows .3s}
+#app.juego.corre{grid-template-rows:minmax(0,56fr) minmax(0,44fr)}#app.juego.teclea{grid-template-rows:minmax(0,24fr) minmax(0,76fr)}
+#mundo{position:relative;overflow:hidden;background:#2a0a18}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#sin3d{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.flo{position:absolute;font-weight:700;font-size:18px;color:var(--acido);text-shadow:0 2px 6px #000;transform:translate(-50%,-100%);animation:sube 1s ease-out forwards;pointer-events:none;white-space:nowrap}@keyframes sube{to{transform:translate(-50%,-260%);opacity:0}}
+#inicio{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,5vw,56px);background:linear-gradient(#16070f99,transparent 34%,transparent 58%,#16070fe6)}
+#inicio h1{font:400 clamp(54px,15vw,132px)/.95 var(--tit);letter-spacing:-.02em;text-shadow:0 6px 0 #7c0f2d,0 14px 30px #16070fcc}
+#inicio .lema{font-size:clamp(18px,2.6vw,24px);font-weight:600;margin-top:12px;max-width:22ch;line-height:1.25;text-shadow:0 2px 10px #16070f}
+.acc{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.acc .ok{min-height:56px;padding:0 32px;font-size:20px}.acc .b:not(.ok){min-height:56px}
+#inicio small{display:block;margin-top:12px;font-size:14px;color:var(--gris)}
+#hud{position:absolute;inset:0;pointer-events:none;padding:8px;display:flex;flex-direction:column;justify-content:space-between}#hud button{pointer-events:auto}
+#hud .fila{display:flex;gap:8px;align-items:flex-start}.ch{background:#16070fd9;border-radius:6px;padding:6px 12px;line-height:1.25}
+#hud .tit{flex:1;font-weight:700;font-size:17px;min-height:44px}#hud .tit span{display:block;font-size:13px;font-weight:500;color:var(--gris)}
+#hud .b{background:#16070fd9}#hud .fila.ab{align-items:flex-end;flex-wrap:wrap}
+#ener{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}#ener i{display:block;width:72px;height:10px;border-radius:3px;background:#4a1c30;overflow:hidden}#ener b{display:block;height:100%;background:var(--acido);transition:width .2s}#ener.baja b{background:var(--rosa)}
+#inv{display:flex;gap:12px;font-size:14px;font-weight:600}#inv span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;background:var(--c);transform:rotate(45deg) scale(.85)}
+.teclea #hud .ab{display:none}
+</style>
+<main id="app">
+  <section id="mundo" aria-label="Mundo de KONBOT">
+    <canvas id="cv" aria-label="KON en el mundo 3D. Arrastra para girar la cámara."></canvas>
+    <div id="sin3d" hidden>Este equipo no puede mostrar el mundo 3D, pero los programas funcionan igual.</div>
+    <div id="flot"></div>
+    <div id="hud" hidden>
+      <div class="fila"><button class="b i" id="bMenu" aria-label="Menú"><svg class="ic" viewBox="0 0 20 20"><path d="M2 4h16v2.4H2zM2 8.8h16v2.4H2zM2 13.6h16V16H2z"/></svg></button><div class="ch tit" id="hTit"></div></div>
+      <div class="fila ab"><div class="ch" id="ener"><span>Batería</span><i><b></b></i><span id="eN"></span></div><div class="ch" id="inv"></div></div>
+    </div>
+    <div id="inicio">
+      <div><h1>KONBOT</h1><p class="lema">No controles el mundo. Programa el mundo.</p></div>
+      <div><div class="acc"><button class="b ok" id="bJugar">Jugar</button><button class="b" id="bMis">Misiones</button><button class="b" id="bBase">Tu base</button></div><small id="nota">Prototipo: sectores 1 a 3 de la campaña y modo libre.</small></div>
+    </div>
+  </section>
+<style>
+#panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--panel);border-top:2px solid var(--rosa)}
+#tabs{display:flex;background:var(--noche)}#tabs button{flex:1;min-height:44px;border:0;background:none;font-weight:600;font-size:15px;color:var(--gris);border-bottom:3px solid transparent;padding:0 4px}#tabs button[aria-selected=true]{color:var(--tinta);border-color:var(--rosa);background:var(--panel)}
+.vista{overflow:auto;padding:16px;overscroll-behavior:contain}#vCod{display:grid;grid-template-rows:minmax(0,1fr) auto;padding:0;overflow:hidden}
+#ed{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);overflow:hidden;background:#1a0812}
+#ed,#ed textarea,#ed pre{font:500 16px/26px var(--mono);font-variant-ligatures:none;tab-size:4;letter-spacing:0}
+#num{padding:10px 8px 10px 6px;text-align:right;color:#a87585;background:#1a0812;user-select:none;min-width:40px;overflow:hidden;z-index:2}#num div{padding:0 4px;border-radius:3px;transform:translateY(var(--sy,0))}#num .act{background:var(--acido);color:#1b1402}#num .mal{background:var(--rosa);color:#22030b}
+#caja{position:relative;overflow:hidden}#hl,#cod{position:absolute;inset:0;margin:0;padding:10px 12px;white-space:pre;border:0}#hl{right:auto;bottom:auto;min-width:100%;pointer-events:none;will-change:transform}
+#hl .ln{display:block;min-height:26px;margin:0 -12px;padding:0 12px}#hl .act{background:#d6ff3d2b}#hl .mal{background:#ff3d6938}
+#cod{width:100%;height:100%;resize:none;background:none;color:transparent;caret-color:var(--acido);overflow:auto;outline:0;border-radius:0}#cod::selection{background:#ff8a4566}
+.kw{color:#ff86a2}.st{color:var(--ambar)}.nu{color:var(--naranja)}.co{color:#b98394}.fn{color:var(--acido)}.bi{color:var(--hielo)}
+#tec{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:var(--noche);scrollbar-width:none}#tec button{flex:none;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--linea);border-radius:6px;background:var(--panel);font:500 16px var(--mono);font-variant-ligatures:none}#tec .sug{border-color:var(--acido);color:var(--acido)}
+@media (hover:hover) and (pointer:fine){#tec button:not(.sug){display:none}#tec:not(:has(.sug)){display:none}}
+#aviso{margin:0;padding:10px 14px;background:#4b0f22;border-top:2px solid var(--rosa);max-height:38vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}#aviso.info{background:#3a2a10;border-color:var(--ambar)}#aviso b{font-size:17px}#aviso code{display:block;font-size:13px;color:#ffc9d4;margin-top:4px;overflow-wrap:anywhere}#aviso.info code{color:var(--ambar)}#aviso button{grid-row:1/4;grid-column:2;align-self:start}
+#ctl{display:flex;gap:8px;padding:8px;background:var(--noche)}#bRun{flex:1;font-size:18px}
+</style>
+  <section id="panel" hidden aria-label="Programación">
+    <div id="tabs" role="tablist"><button role="tab" data-v="vCod">Código</button><button role="tab" data-v="vMis">Misión</button><button role="tab" data-v="vDex">CyberDex</button><button role="tab" data-v="vCon">Consola</button></div>
+    <div class="vista" id="vCod"><div id="ed"><div id="num" aria-hidden="true"></div><div id="caja"><pre id="hl" aria-hidden="true"></pre><textarea id="cod" aria-label="Editor de Python" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div></div><div id="tec"></div></div>
+<style>
+#vMis h2{font:400 26px/1.1 var(--tit)}#vMis .con{color:var(--ambar);font-weight:600;margin:4px 0 14px}.txt>*{margin:0 0 12px;max-width:62ch}
+.obj{list-style:none;margin:0 0 16px;padding:12px 14px;background:var(--alto);border-radius:6px;display:grid;gap:8px}.obj li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-weight:600}.obj li::before{content:"";width:18px;height:18px;margin-top:3px;border:2px solid var(--gris);border-radius:4px}.obj .si::before{background:var(--acido);border-color:var(--acido);clip-path:polygon(0 50%,18% 32%,40% 56%,82% 12%,100% 30%,40% 92%)}.obj .si{color:var(--acido)}
+#pis{display:grid;gap:8px;justify-items:start}#pis p{background:var(--alto);border-radius:6px;padding:10px 14px;max-width:62ch}
+#bus{width:100%;min-height:44px;padding:8px 14px;background:#150610;border:1px solid var(--linea);border-radius:6px;font-size:16px;margin-bottom:12px}
+#dex h3{font-size:17px;margin:18px 0 8px;color:var(--ambar)}#dex h3:first-child{margin-top:0}
+#dex details{background:var(--alto);border-radius:6px;margin-bottom:6px}#dex summary{min-height:44px;padding:9px 14px;cursor:pointer;font:500 15px/26px var(--mono);font-variant-ligatures:none;color:var(--acido);list-style:none}#dex summary::-webkit-details-marker{display:none}#dex details div{padding:0 14px 14px;display:grid;gap:10px;justify-items:start}#dex details pre{width:100%}#dex details p{white-space:pre-line}#dex .tip{color:var(--ambar)}
+#dex .cer{padding:10px 14px;margin-bottom:6px;border:1px dashed var(--linea);border-radius:6px;color:var(--gris);font-size:15px}#dex .cer code{color:var(--gris)}
+#vCon{font:500 14px/1.6 var(--mono);font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#150610}#vCon .k{color:var(--ambar)}#vCon .e{color:#ff86a2}#vCon .g{color:var(--acido)}
+</style>
+    <div class="vista" id="vMis" hidden><h2 id="mTit"></h2><p class="con" id="mCon"></p><ul class="obj" id="mObj"></ul><div class="txt" id="mTxt"></div><div id="pis"></div></div>
+    <div class="vista" id="vDex" hidden><input id="bus" type="search" placeholder="Buscar comando o concepto" aria-label="Buscar en el CyberDex"><div id="dex"></div></div>
+    <div class="vista" id="vCon" hidden role="log"></div>
+    <div id="aviso" hidden role="alert"></div>
+    <div id="ctl"><button class="b ok" id="bRun"></button><button class="b i" id="bStop" aria-label="Detener"><svg class="ic" viewBox="0 0 20 20"><path d="M4 4h12v12H4z"/></svg></button><button class="b i" id="bRei" aria-label="Reiniciar"><svg class="ic" viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 0 6.9 8.2h-2.5A4.6 4.6 0 1 1 10 5.4c1.2 0 2.3.5 3.1 1.2L10.600 9H17V2.600l-2.200 2.200A7 7 0 0 0 10 3z"/></svg></button><button class="b" id="bVel" aria-label="Velocidad">x1</button></div>
+  </section>
+</main>
+<style>
+dialog{width:min(640px,calc(100vw - 24px));max-height:calc(var(--vh,100vh) - 24px);padding:0;border:0;border-top:3px solid var(--rosa);border-radius:8px;background:var(--panel);color:var(--tinta);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#16070fb8}
+dialog .cu{padding:20px}dialog h2{font:400 clamp(24px,6vw,34px)/1.1 var(--tit);margin-bottom:14px}.cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.sec{margin-bottom:20px}.sec h3{font-size:18px}.sec>p{font-size:15px;color:var(--gris);margin-bottom:8px}.lm{display:grid;gap:6px}.lm button{width:100%;justify-content:space-between;text-align:left;min-height:48px}.lm button span:last-child{font-size:14px;color:var(--gris);flex:none}.lm .he span:last-child{color:var(--acido)}.lm button.ac{border-color:var(--acido)}
+.reg{border-left:0;background:var(--noche);padding:14px 16px;border-radius:6px;margin:0 0 16px;font-size:17px}.dat{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 16px;font-weight:600}.dat b{color:var(--acido);font-size:20px}
+.bot{display:flex;flex-wrap:wrap;gap:8px}.men{display:grid;gap:8px}.men .b{justify-content:space-between;width:100%}.men .b span:last-child{color:var(--gris);font-size:14px}
+#dKon{margin-bottom:12px}#dKon::backdrop{background:none}.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.sw button{width:44px;height:44px;border-radius:6px;border:3px solid transparent;background:var(--c);background-clip:padding-box}.sw button[aria-pressed=true],.sw .b[aria-pressed=true]{border-color:var(--tinta)}.sw .b{width:auto;background:var(--alto)}
+.his{display:grid;gap:10px}.his>div{background:var(--alto);border-radius:6px;padding:12px;display:grid;gap:8px;justify-items:start}.his pre{width:100%;max-height:160px;overflow:auto}
+@media(min-width:900px){#app.juego,#app.juego.corre,#app.juego.teclea{grid-template:minmax(0,1fr)/minmax(0,1.25fr) minmax(400px,1fr)}#panel{border-top:0;border-left:2px solid var(--rosa)}#hud{padding:16px}.teclea #hud .ab{display:flex}#hud .tit{flex:0 1 auto;padding-inline:16px}#dKon{margin-left:24px;width:420px}}
+@media(max-height:480px) and (max-width:899px){#app.juego,#app.juego.corre,#app.juego.teclea{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.15fr)}}
+</style>
+<dialog id="dMis" aria-labelledby="dMisT"><div class="cu"><div class="cab"><h2 id="dMisT">Misiones</h2><button class="b" data-x>Cerrar</button></div><div id="lisM"></div></div></dialog>
+<dialog id="dFin" aria-labelledby="dFinT"><div class="cu"><h2 id="dFinT">Misión cumplida</h2><div id="finC"></div><div class="bot"><button class="b ok" id="bSig">Siguiente misión</button><button class="b" id="bQued">Seguir aquí</button></div></div></dialog>
+<dialog id="dMen" aria-labelledby="dMenT"><div class="cu"><div class="cab"><h2 id="dMenT">Pausa</h2><button class="b ok" data-x>Seguir</button></div><div class="men"><button class="b" id="mMis"><span>Misiones</span></button><button class="b" id="mKon"><span>Personalizar a KON</span></button><button class="b" id="mHis"><span>Historial de programas</span></button><button class="b" id="mRes"><span>Volver al código inicial</span></button><button class="b" id="mMus"><span>Música</span><span></span></button><button class="b" id="mSon"><span>Efectos de sonido</span><span></span></button><button class="b" id="mIni"><span>Pantalla de inicio</span></button></div><p id="gua" style="margin:14px 0 10px;font-size:14px;color:var(--gris)"></p></div></dialog>
+<dialog id="dKon" aria-labelledby="dKonT"><div class="cu"><div class="cab"><h2 id="dKonT">Tu KON</h2><button class="b ok" data-x>Listo</button></div><p>Cuerpo</p><div class="sw" id="sCue"></div><p>Luces</p><div class="sw" id="sLuz"></div><p>Antena</p><div class="sw" id="sAnt"></div></div></dialog>
+<dialog id="dHis" aria-labelledby="dHisT"><div class="cu"><div class="cab"><h2 id="dHisT">Historial</h2><button class="b" data-x>Cerrar</button></div><div class="his" id="lisH"></div></div></dialog>
+<script src="python.js"></script>
+<script src="mundo.js"></script>
+<script src="misiones.js"></script>
+<script src="motor3d.js"></script>
+<script src="sonido.js"></script>
+<script src="juego.js"></script>
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>

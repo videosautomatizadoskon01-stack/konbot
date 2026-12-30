@@ -1,0 +1,22 @@
+KONBOT · versión instalable (app web)
+
+1) SUBIRLO A INTERNET UNA SOLA VEZ (gratis, con GitHub Pages)
+   - Crea una cuenta en github.com.
+   - Crea un repositorio nuevo, público, llamado konbot.
+   - "Add file" > "Upload files": arrastra TODOS los archivos de esta carpeta (no la carpeta). Commit.
+   - Settings > Pages > Source: "Deploy from a branch", rama main, carpeta / (root). Save.
+   - En 1 o 2 minutos el juego queda en: https://TU-USUARIO.github.io/konbot/
+
+2) INSTALARLO EN EL CELULAR
+   - Android (Chrome): abre el enlace > menú ⋮ > "Instalar app" o "Agregar a la pantalla principal".
+   - iPhone (Safari): abre el enlace > Compartir > "Agregar a inicio".
+   - Ábrelo una vez con internet. Desde ahí funciona sin conexión.
+
+3) COMPARTIRLO
+   - Manda el mismo enlace a tus amigos. Cada uno lo instala igual y su progreso se guarda en su propio celular.
+
+4) SI QUIERES UN APK
+   - Con el enlace del paso 1, entra a pwabuilder.com, pega el enlace y genera el paquete para Android.
+
+5) ACTUALIZAR
+   - Cambia los archivos en GitHub y sube el número de VERSION en sw.js (konbot-1 → konbot-2).
